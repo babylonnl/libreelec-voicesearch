@@ -1,0 +1,12 @@
+[Unit]
+Description=Voice search for Kodi
+After=kodi.service
+
+[Service]
+EnvironmentFile=/storage/voicesearch.conf
+ExecStart=/usr/bin/python3 /storage/voicesearch.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
