@@ -59,6 +59,37 @@ def corrigeer(tekst):
     beste = difflib.get_close_matches(tekst.lower(), list(titels), n=1, cutoff=0.75)
     return titels[beste[0]] if beste else tekst
 
+def rpc(methode, params):
+    with socket.create_connection(('127.0.0.1', 9090), timeout=10) as c:
+        c.sendall(json.dumps({'jsonrpc': '2.0', 'id': 1, 'method': methode, 'params': params}).encode())
+        buf = b''
+        while True:
+            deel = c.recv(4096)
+            if not deel:
+                raise OSError('Geen antwoord van Kodi')
+            buf += deel
+            rest = buf.decode(errors='ignore').strip()
+            while rest:
+                try:
+                    bericht, einde = json.JSONDecoder().raw_decode(rest)
+                except ValueError:
+                    break
+                if bericht.get('id') == 1:  # meldingen van Kodi overslaan
+                    return bericht['result']
+                rest = rest[einde:].strip()
+
+def vul_toetsenbord(tekst):
+    vraag = 'Window.IsVisible(virtualkeyboard)'
+    try:
+        if not rpc('XBMC.GetInfoBooleans', {'booleans': [vraag]})[vraag]:
+            return False
+        print('Invullen:', tekst, flush=True)
+        rpc('Input.SendText', {'text': tekst, 'done': True})   # invullen en bevestigen
+        return True
+    except Exception as e:
+        print('Toetsenbord invullen mislukt:', e, flush=True)
+        return False
+
 def zoek():
     melding(SPREEK)
     subprocess.run(['/storage/arecord', '-q', '-D', 'plughw:CARD=%s,DEV=0' % KAART,
@@ -71,6 +102,9 @@ def zoek():
     print('Herkend:', tekst, flush=True)
     if not tekst:
         melding(NIETS)
+        return
+    # vraagt een add-on om een zoekterm, vul die dan in het toetsenbord in
+    if vul_toetsenbord(tekst):
         return
     # komma's en haakjes breken RunScript: gebruik het langste stuk van de titel
     term = max(re.split(r'[,()"]', corrigeer(tekst)), key=len).strip()
