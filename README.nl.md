@@ -4,6 +4,11 @@
 
 Druk op de microfoonknop van je remote, zeg een titel, en Kodi zoekt ernaar. De spraakherkenning draait lokaal met Whisper.
 
+## Hoe het werkt
+
+- **Schermtoetsenbord open** (bijvoorbeeld de zoekfunctie van een internetradio-add-on, of een zoekprompt in Yatse): de herkende tekst wordt ingevuld en bevestigd. De titelcorrectie wordt overgeslagen.
+- **Anders:** de tekst wordt vergeleken met je film- en serietitels en doorgegeven aan Global Search.
+
 ## Getest op
 
 NUC 15 Pro i5 (16 GB), LibreELEC 12.2.1, G20S PRO 2,4 GHz-remote. Andere hardware is niet getest.
@@ -25,11 +30,14 @@ Kopieer deze map naar `/storage` (bijvoorbeeld met WinSCP) en voer uit:
 
 Pas `/storage/voicesearch.conf` aan. Na een wijziging: `systemctl restart voicesearch`. Na het wijzigen van `MODEL`: voer `install.sh` opnieuw uit.
 
+Met een kortere `SECONDEN` heb je sneller resultaat, maar lange titels kunnen worden afgekapt.
+
 `medium` is een goede balans op de testmachine. `small` is sneller, `large-v3-turbo` deed ongeveer 12 seconden over een opdracht.
 
 ## Beperkingen
 
-De titelcorrectie werkt alleen voor films en series in je Kodi-bibliotheek.
+- De titelcorrectie werkt alleen voor films en series in je Kodi-bibliotheek.
+- Het toetsenbord blijft open tijdens het opnemen en herkennen, en sluit zonder de tekst zichtbaar te tonen. Eerder sluiten zou de zoekvraag van de add-on annuleren.
 
 ## Problemen oplossen
 
